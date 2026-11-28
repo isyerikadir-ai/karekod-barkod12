@@ -10,13 +10,31 @@ function closeNav(restoreFocus){
     if(restoreFocus)nt.focus();
   }
 }
+function closeLangMenus(restoreFocus){
+  document.querySelectorAll(".lang-menu.open").forEach(function(m){
+    m.classList.remove("open");
+    var b=m.previousElementSibling;
+    if(b&&b.classList.contains("lang-btn")){
+      b.setAttribute("aria-expanded","false");
+      if(restoreFocus)b.focus();
+    }
+  });
+}
 document.addEventListener("click",function(e){
   var sw=e.target.closest(".lang-switcher");
-  document.querySelectorAll(".lang-menu.open").forEach(function(m){
-    if(!sw||!sw.contains(m))m.classList.remove("open");
-  });
+  if(sw){
+    var lb=e.target.closest(".lang-btn"),lm=sw.querySelector(".lang-menu");
+    if(lb&&lm){
+      var isOpen=lm.classList.contains("open");
+      lb.setAttribute("aria-expanded",isOpen?"true":"false");
+      if(isOpen)closeNav(false);
+    }
+  }else{
+    closeLangMenus(false);
+  }
   var nt=e.target.closest(".nav-toggle"),nv=document.getElementById("mainNav"),bd=document.getElementById("navBackdrop");
   if(nt&&nv){
+    closeLangMenus(false);
     var open=nv.classList.toggle("open");
     if(bd)bd.classList.toggle("open",open);
     document.body.classList.toggle("nav-locked",open);
@@ -29,7 +47,7 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){
     var nv=document.getElementById("mainNav");
     if(nv&&nv.classList.contains("open"))closeNav(true);
-    document.querySelectorAll(".lang-menu.open").forEach(function(m){m.classList.remove("open");});
+    if(document.querySelector(".lang-menu.open"))closeLangMenus(true);
   }
 });
 if(window.matchMedia){
